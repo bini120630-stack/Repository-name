@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내돈내산 가성비 계산기</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-main: #333333;
+      --text-sub: #666666;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --accent-bg: #ecfdf5;
+      --border-color: #e5e7eb;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card-bg);
+      padding: 24px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      box-sizing: border-box;
+      margin-top: 20px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      text-align: center;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+
+    p.subtitle {
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+
+    .product-section {
+      background: #f9fafb;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .product-section.winner {
+      border: 2px solid var(--primary);
+      background: var(--accent-bg);
+    }
+
+    .product-title {
+      font-weight: bold;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input-group {
+      margin-bottom: 10px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.95krem;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #ffffff;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+    }
+
+    .unit-select {
+      width: 110px;
+      flex-shrink: 0;
+    }
+
+    .result-badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: #ffffff;
+      background: var(--primary);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .calc-btn {
+      width: 100%;
+      background: #111827;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+
+    .calc-btn:hover {
+      background: #374151;
+    }
+
+    .summary-box {
+      margin-top: 20px;
+      padding: 16px;
+      background: #f3f4f6;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🛒 내돈내산 가성비 계산기</h1>
+    <p class="subtitle">어느 쪽이 더 저렴한지 단숨에 비교해 드려요!</p>
+
+    <!-- 상품 A -->
+    <div class="product-section" id="sectionA">
+      <div class="product-title">
+        <span>상품 A</span>
+        <div id="badgeA" style="display:none;" class="result-badge">더 저렴함! 🎉</div>
+      </div>
+      <div class="input-group">
+        <label>가격 (원)</label>
+        <input type="number" id="priceA" placeholder="예: 4500" />
+      </div>
+      <div class="input-group">
+        <label>용량 및 수량</label>
+        <div class="input-row">
+          <input type="number" id="amountA" placeholder="예: 500" />
+          <select id="unitA" class="unit-select">
+            <option value="g">g (그램)</option>
+            <option value="ml">ml (밀리리터)</option>
+            <option value="ea">개 (수량)</option>
+          </select>
+        </div>
+      </div>
+      <div id="resultA" style="font-size: 0.85rem; color: var(--text-sub); margin-top: 8px;"></div>
+    </div>
+
+    <!-- 상품 B -->
+    <div class="product-section" id="sectionB">
+      <div class="product-title">
+        <span>상품 B</span>
+        <div id="badgeB" style="display:none;" class="result-badge">더 저렴함! 🎉</div>
+      </div>
+      <div class="input-group">
+        <label>가격 (원)</label>
+        <input type="number" id="priceB" placeholder="예: 8900" />
+      </div>
+      <div class="input-group">
+        <label>용량 및 수량</label>
+        <div class="input-row">
+          <input type="number" id="amountB" placeholder="예: 1000" />
+          <select id="unitB" class="unit-select">
+            <option value="g">g (그램)</option>
+            <option value="ml">ml (밀리리터)</option>
+            <option value="ea">개 (수량)</option>
+          </select>
+        </div>
+      </div>
+      <div id="resultB" style="font-size: 0.85rem; color: var(--text-sub); margin-top: 8px;"></div>
+    </div>
+
+    <button class="calc-btn" onclick="compareProducts()">가성비 비교하기</button>
+
+    <div class="summary-box" id="summaryBox"></div>
+  </div>
+
+  <script>
+    function compareProducts() {
+      const priceA = parseFloat(document.getElementById('priceA').value);
+      const amountA = parseFloat(document.getElementById('amountA').value);
+      const unitA = document.getElementById('unitA').value;
+
+      const priceB = parseFloat(document.getElementById('priceB').value);
+      const amountB = parseFloat(document.getElementById('amountB').value);
+      const unitB = document.getElementById('unitB').value;
+
+      const sectionA = document.getElementById('sectionA');
+      const sectionB = document.getElementById('sectionB');
+      const badgeA = document.getElementById('badgeA');
+      const badgeB = document.getElementById('badgeB');
+      const resultA = document.getElementById('resultA');
+      const resultB = document.getElementById('resultB');
+      const summaryBox = document.getElementById('summaryBox');
+
+      // 입력값 검증
+      if (!priceA || !amountA || !priceB || !amountB) {
+        alert('모든 칸에 올바른 숫자를 입력해 주세요!');
+        return;
+      }
+
+      // 단위 기준 통일 (100g 또는 100ml 또는 1개당 가격 산출)
+      const unitPriceA = priceA / amountA;
+      const unitPriceB = priceB / amountB;
+
+      let unitLabel = '1g/1ml 당';
+      if (unitA === 'ea' || unitB === 'ea') {
+        unitLabel = '1개당';
+      } else {
+        unitLabel = '100당'; // 100g 또는 100ml 기준 환산 표시용
+      }
+
+      const calculatedA = unitA === 'ea' ? unitPriceA : unitPriceA * 100;
+      const calculatedB = unitB === 'ea' ? unitPriceB : unitPriceB * 100;
+
+      resultA.textContent = `${unitLabel} 가격: 약 ${calculatedA.toFixed(1)}원`;
+      resultB.textContent = `${unitLabel} 가격: 약 ${calculatedB.toFixed(1)}원`;
+
+      // 스타일 초기화
+      sectionA.classList.remove('winner');
+      sectionB.classList.remove('winner');
+      badgeA.style.display = 'none';
+      badgeB.style.display = 'none';
+
+      summaryBox.style.display = 'block';
+
+      if (calculatedA < calculatedB) {
+        sectionA.classList.add('winner');
+        badgeA.style.display = 'block';
+        const diff = (((calculatedB - calculatedA) / calculatedB) * 100).toFixed(1);
+        summaryBox.innerHTML = `✨ 상품 A가 상품 B보다 약 <span style="color:#10b981;">${diff}%</span> 더 저렴합니다!`;
+      } else if (calculatedB < calculatedA) {
+        sectionB.classList.add('winner');
+        badgeB.style.display = 'block';
+        const diff = (((calculatedA - calculatedB) / calculatedA) * 100).toFixed(1);
+        summaryBox.innerHTML = `✨ 상품 B가 상품 A보다 약 <span style="color:#10b981;">${diff}%</span> 더 저렴합니다!`;
+      } else {
+        summaryBox.innerHTML = `🤝 두 상품의 가성비가 완전히 똑같습니다!`;
+      }
+    }
+  </script>
+</body>
+</html>
